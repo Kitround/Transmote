@@ -134,7 +134,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func showMainWindow() {
         NSApp.activate(ignoringOtherApps: true)
-        NSApp.windows.first { $0.styleMask.contains(.titled) }?.makeKeyAndOrderFront(nil)
+        // Activation is asynchronous: ordering a window that is still on
+        // screen, on another display or Space, pulls it to where the user
+        // clicked. Only bring back a closed or minimized window.
+        guard let window = NSApp.windows.first(where: { $0.styleMask.contains(.titled) }),
+              !window.isVisible || window.isMiniaturized else { return }
+        window.makeKeyAndOrderFront(nil)
     }
 
     // MARK: - Notifications
